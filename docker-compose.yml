@@ -1,0 +1,52 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: roamiq-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      HF_HOME: /models/huggingface
+      SENTENCE_TRANSFORMERS_HOME: /models/sentence-transformers
+      TOKENIZERS_PARALLELISM: "false"
+      PYTHONUNBUFFERED: "1"
+    ports:
+      # Keep the API private to this machine during local development.
+      # Streamlit reaches it over the internal Compose network.
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Persist source PDFs and generated indexes outside the container.
+      - ${ROAMIQ_PDF_PATH:-./backend/data/pdfs}:/app/data/pdfs
+      - ${ROAMIQ_ARTIFACTS_PATH:-./backend/artifacts}:/app/artifacts
+      # Cache Hugging Face models so they are not downloaded on every rebuild.
+      - hf_cache:/models
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json, urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)); raise SystemExit(0 if d.get('ready') else 1)"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10m
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: roamiq-frontend
+    restart: unless-stopped
+    environment:
+      # 'backend' is the Compose service name, not localhost.
+      ROAMIQ_API_URL: http://backend:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  hf_cache:

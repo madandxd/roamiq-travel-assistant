@@ -1,0 +1,27 @@
+# Secrets
+.env
+.env.*
+backend/.env
+frontend/.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local Docker override files
+docker-compose.override.yml
+!.env.example
+!backend/.env.example
+
+# RAG documents and generated retrieval indexes
+/backend/data/pdfs/
+/backend/artifacts/

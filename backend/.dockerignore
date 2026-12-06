@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.git/
+.pytest_cache/
+.mypy_cache/
+
+# RAG assets are mounted from EC2 EBS at runtime
+data/pdfs/
+artifacts/

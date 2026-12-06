@@ -1,0 +1,13 @@
+langchain-core
+langchain-community
+langchain-text-splitters
+langchain-huggingface
+langchain-groq
+faiss-cpu
+rank_bm25
+pypdf
+sentence-transformers
+torch
+python-dotenv
+fastapi
+uvicorn[standard]
